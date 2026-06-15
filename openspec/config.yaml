@@ -1,0 +1,78 @@
+schema: spec-driven
+
+context: |
+  Project: my-rpg.
+  Domain: role-playing game backend (NOT gym management — the previous "gym" domain is being phased out).
+  Runtime: Bun 1.3.14, Node v22 available.
+  Language: TypeScript (tsconfig strict mode).
+  Framework: Hono v4.12 (HTTP router) — entry point src/index.ts.
+  ORM/DB: Prisma 7.8 with @prisma/adapter-pg, PostgreSQL 16 (docker-compose).
+  Package manager: Bun (bun.lock present); package-lock.json also present.
+  Architecture: flat — single src/index.ts, prisma/schema.prisma, no modules yet.
+  Testing: no runner configured; tests directory does not exist.
+  Quality: no linter, no formatter, no type-check script, no CI.
+  No .github/ directory. Repo has a single init commit on master.
+
+rules:
+  proposal:
+    - Include rollback plan for any change touching Prisma migrations or schema.prisma
+    - Identify whether the change is bootstrap (greenfield layout) vs feature (existing module)
+    - State which module(s) of src/ the change introduces or modifies
+  specs:
+    - Use Given/When/Then for scenarios
+    - Use RFC 2119 keywords (MUST, SHALL, SHOULD, MAY)
+    - Group requirements by domain (e.g. characters, quests, parties, inventory) under specs/{domain}/
+  design:
+    - Document the dependency direction (HTTP route -> use case -> Prisma) before coding
+    - For greenfield changes, propose module boundaries before writing routes
+    - Include sequence diagrams for any flow touching Prisma transactions
+  tasks:
+    - Group by phase, use hierarchical numbering
+    - Keep tasks completable in one session
+    - Each task MUST list exact files to create or modify
+  apply:
+    tdd: false
+    test_command: ""
+    tdd_reason: "No test runner is configured yet; TDD is enabled only after sdd-tasks lands a test-framework decision."
+  verify:
+    test_command: ""
+    build_command: "bun run prisma:generate"
+    coverage_threshold: 0
+  archive:
+    - Warn before merging destructive deltas to prisma/schema.prisma
+    - Never delete an archived change; the archive is the audit trail
+  # Rename change protection. While `rename-to-my-rpg` is pending, NO other
+  # change may touch the files reserved for it. This prevents the rename
+  # from conflicting with concurrent feature work.
+  rename:
+    reserved_for: "rename-to-my-rpg"
+    reserved_files:
+      - package.json
+      - docker-compose.yml
+      - .env
+      - README.md
+      - .git/config # git remote URL
+    protected_meaning: |
+      Any change other than `rename-to-my-rpg` MUST NOT modify the files
+      above. If a feature change seems to require editing one of them
+      (e.g. updating the project name in a script), the change must be
+      deferred until the rename merges, or the rename must be proposed
+      first.
+    prisma_policy: |
+      prisma/schema.prisma is currently empty and intentionally so. The
+      `rename-to-my-rpg` change MUST NOT add models either — it is a
+      pure rename. The first model declaration belongs to the
+      post-rename feature change (e.g. `bootstrap-rpg-domain`).
+
+testing:
+  strict_tdd: false
+  runner: none
+  layers:
+    unit: false
+    integration: false
+    e2e: false
+  coverage: false
+  linter: false
+  type_checker: false
+  formatter: false
+  notes: "Greenfield project. sdd-tasks should pick a test runner (recommended: Bun's built-in test runner — zero install) and a linter/formatter (recommended: Biome) before any feature work. Note: while rename-to-my-rpg is pending, no change may edit package.json, so a future sdd-tasks for a test runner will need to be sequenced after the rename."
