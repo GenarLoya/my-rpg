@@ -1,11 +1,20 @@
-To install dependencies:
+# my-rpg
+
+Minimal Bun + Hono starter.
+
+## Setup
+
+Copy the env template and install dependencies:
+
 ```sh
+cp .env.example .env
 bun install
 ```
 
-To run:
-```sh
-bun run dev
-```
+## Develop
 
-open http://localhost:3000
+```sh
+bun run db:up      # start the Postgres container
+bun run prisma:generate
+bun run dev        # http://localhost:3000
+```

@@ -1,5 +1,5 @@
 {
-  "name": "gym-api",
+  "name": "my-rpg",
   "scripts": {
     "dev": "bun run --hot src/index.ts",
     "db:up": "docker compose up -d",
